@@ -16,3 +16,6 @@ Thumbs.db
 
 # Local screenshots & test frames
 tmp/
+
+# Deployment workflow (not used; deploy via gh-pages branch)
+.github/workflows/
