@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import SectionLayout from '../../../layouts/SectionLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ id }) => id.startsWith('en/'));
+  return posts.map((post) => ({ params: { slug: post.id.replace('en/', '') }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const slug = post.id.replace('en/', '');
+---
+<SectionLayout lang="en" title={post.data.title} eyebrow="BLOG ENTRY / CAT TALE" description={post.data.description} active="blog" switchPath={`/blog/${slug}/`}>
+  <article class="article-wrap">
+    <p class="article-meta">{new Intl.DateTimeFormat('en').format(post.data.pubDate)} · {post.data.tags.join(' / ')}</p>
+    <div class="article-content"><Content /></div>
+    <a class="article-back" href="/en/blog/">← Back to all stories</a>
+  </article>
+</SectionLayout>

@@ -1,0 +1,67 @@
+---
+import SectionLayout from '../layouts/SectionLayout.astro';
+
+const { kind, lang } = Astro.props as { kind: 'portfolio' | 'gallery' | 'about'; lang: 'zh' | 'en' };
+const copy = {
+  portfolio: {
+    zh: { title: '作品集', eyebrow: '02 / SELECTED WORK', description: '把认真完成的事情摆上桌。每一件作品，都可以从这里展开。' },
+    en: { title: 'Portfolio', eyebrow: '02 / SELECTED WORK', description: 'A table for work made with care, with room for every project to unfold.' },
+  },
+  gallery: {
+    zh: { title: '相册', eyebrow: '03 / MOMENTS IN LIGHT', description: '留住一些不想忘记的光。这里的画面，会慢慢多起来。' },
+    en: { title: 'Gallery', eyebrow: '03 / MOMENTS IN LIGHT', description: 'A growing collection of light, places, and moments worth keeping.' },
+  },
+  about: {
+    zh: { title: '关于我', eyebrow: '04 / A SMALL INTRODUCTION', description: '故事的背后，总得有一个位置留给讲故事的人。' },
+    en: { title: 'About', eyebrow: '04 / A SMALL INTRODUCTION', description: 'Every collection of stories needs a place for the person telling them.' },
+  },
+}[kind][lang];
+---
+
+<SectionLayout lang={lang} title={copy.title} eyebrow={copy.eyebrow} description={copy.description} active={kind} switchPath={lang === 'zh' ? `/en/${kind}/` : `/${kind}/`}>
+  {kind === 'portfolio' && (
+    <div class="portfolio-grid">
+      {[1, 2, 3].map((number) => (
+        <article class="portfolio-card">
+          <span class="portfolio-number">0{number}</span>
+          <h2>{lang === 'zh' ? `作品位置 0${number}` : `Project 0${number}`}</h2>
+          <p>{lang === 'zh' ? '这里会放作品简介、使用的工具，以及这件作品背后的故事。' : 'A short introduction, the tools used, and the story behind the work will live here.'}</p>
+          <span class="portfolio-status">{lang === 'zh' ? '等待添加 / TO BE ADDED' : 'TO BE ADDED / 等待添加'}</span>
+        </article>
+      ))}
+    </div>
+  )}
+
+  {kind === 'gallery' && (
+    <>
+      <div class="gallery-feature">
+        <img src="/media/cattale-cafe-poster.jpg" alt={lang === 'zh' ? '雨夜里的 Moonlight 咖啡馆' : 'The Moonlight café on a rainy night'} loading="lazy" />
+        <div class="gallery-copy">
+          <p class="eyebrow">FRAME 001</p>
+          <h2>{lang === 'zh' ? '雨夜咖啡馆' : 'Café in the rain'}</h2>
+          <p>{lang === 'zh' ? '首页的第一束光，也是 Cat Tale 的起点。' : 'The first light of the homepage, and the beginning of Cat Tale.'}</p>
+        </div>
+      </div>
+      <p class="gallery-note">{lang === 'zh' ? '更多照片将在你提供素材后加入。每一张图片都可以拥有自己的标题与说明。' : 'More photographs can be added with your own material, each with its own title and caption.'}</p>
+    </>
+  )}
+
+  {kind === 'about' && (
+    <div class="about-grid">
+      <div class="about-prose">
+        <p>{lang === 'zh' ? '还没有写好一份正式的自我介绍。与其匆忙贴上几个标签，不如先给这张桌子留一点空白。' : 'There is no formal introduction here yet. Rather than rushing into a few labels, this table can keep a little space open.'}</p>
+        <p>{lang === 'zh' ? 'Cat Tale 是一个放置记录的地方：读过的、做过的、遇见的，以及那些当时没有想明白、后来才慢慢有了答案的事情。' : 'Cat Tale is a place for records: things read, made, and encountered, including questions that only found their answers much later.'}</p>
+        <h2>{lang === 'zh' ? '关于这个小站' : 'About this little site'}</h2>
+        <p>{lang === 'zh' ? '这里没有推送和提醒。你可以从任意一张桌子开始，也可以只是坐一会儿，看看窗外的雨。' : 'There are no feeds or notifications here. Start at any table, or simply stay for a while and watch the rain.'}</p>
+      </div>
+      <aside class="about-aside">
+        <h2>{lang === 'zh' ? '名片 / PROFILE' : 'PROFILE / 名片'}</h2>
+        <dl>
+          <dt>{lang === 'zh' ? '称呼' : 'NAME'}</dt><dd>Cat Tale</dd>
+          <dt>{lang === 'zh' ? '坐标' : 'LOCATION'}</dt><dd>{lang === 'zh' ? '暂未填写' : 'To be added'}</dd>
+          <dt>{lang === 'zh' ? '联系方式' : 'CONTACT'}</dt><dd>{lang === 'zh' ? '暂未添加' : 'To be added'}</dd>
+        </dl>
+      </aside>
+    </div>
+  )}
+</SectionLayout>

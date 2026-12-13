@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import SectionLayout from '../layouts/SectionLayout.astro';
+
+const { lang } = Astro.props as { lang: 'zh' | 'en' };
+const prefix = lang === 'zh' ? '' : '/en';
+const copy = {
+  zh: {
+    title: '博客文章', eyebrow: '01 / NOTES & STORIES',
+    description: '把学习、日常和那些值得回头再看一眼的瞬间，留在这一桌。',
+    empty: '这一桌还很安静。第一篇文章，正在路上。',
+    catEmpty: '这个分类还没有文章。相关内容，正在路上。',
+    backAll: '查看全部文章',
+  },
+  en: {
+    title: 'Blog', eyebrow: '01 / NOTES & STORIES',
+    description: 'Notes on learning, everyday life, and the small moments worth returning to.',
+    empty: 'This table is quiet for now. The first story is on its way.',
+    catEmpty: 'Nothing in this category yet. Stories are on their way.',
+    backAll: 'View all posts',
+  },
+}[lang];
+const posts = (await getCollection('blog', ({ id, data }) => id.startsWith(`${lang}/`) && !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<SectionLayout lang={lang} title={copy.title} eyebrow={copy.eyebrow} description={copy.description} active="blog" switchPath={lang === 'zh' ? '/en/blog/' : '/blog/'}>
+  {posts.length > 0 ? (
+    <div class="post-list" data-post-list>
+      {posts.map((post) => (
+        <a class="post-card" href={`${prefix}/blog/${post.id.replace(`${lang}/`, '')}/`} data-tags={post.data.tags.join(',')}>
+          <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+            {new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(post.data.pubDate)}
+          </time>
+          <div>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+            <div class="post-tags">{post.data.tags.map((tag) => <span>#{tag}</span>)}</div>
+          </div>
+          <span class="post-arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  ) : <p class="empty-note">{copy.empty}</p>}
+  <p class="empty-note" data-cat-empty hidden>{copy.catEmpty}</p>
+  <script define:vars={{ backAll: copy.backAll }}>
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('cat');
+    if (cat) {
+      const cards = Array.from(document.querySelectorAll('.post-card'));
+      let shown = 0;
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags || '').split(',').map((t) => t.trim());
+        const hit = tags.includes(cat);
+        card.style.display = hit ? '' : 'none';
+        if (hit) shown += 1;
+      });
+      document.querySelector('[data-cat-empty]').hidden = shown > 0;
+      const note = document.createElement('p');
+      note.className = 'post-tags';
+      note.style.margin = '0 0 18px';
+      note.innerHTML = `<span>#${cat}</span> <a href="${location.pathname}" style="color:var(--gold);text-decoration:underline;text-underline-offset:4px">${backAll}</a>`;
+      const anchor = document.querySelector('[data-post-list]') || document.querySelector('[data-cat-empty]');
+      if (anchor) anchor.before(note);
+      document.title = `${document.title} · ${cat}`;
+    }
+  </script>
+</SectionLayout>

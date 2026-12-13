@@ -1,0 +1,306 @@
+---
+import '../styles/global.css';
+import '../styles/home.css';
+
+const { lang } = Astro.props as { lang: 'zh' | 'en' };
+const prefix = lang === 'zh' ? '' : '/en';
+const copy = {
+  zh: {
+    title: 'Cat Tale · 猫语小馆',
+    description: '雨夜咖啡馆里的个人博客。四张桌子，四段故事。',
+    skip: '跳到桌子入口',
+    brandSub: '猫语小馆',
+    navLabel: '语言与显示设置',
+    motionOn: '暂停动态',
+    motionOff: '播放动态',
+    welcome: '欢迎做客，愿你在雨夜里找到一段故事。',
+    welcomeEn: 'Welcome to Cat Tale. Make yourself at home.',
+    enter: '点击入席',
+    enterEn: 'CLICK TO TAKE A SEAT',
+    tablesLabel: '选择一张桌子',
+    categories: '日常记录',
+    categoriesEn: 'NOTES & STORIES',
+    branchLabel: '选择分支',
+    back: '← 返回',
+  },
+  en: {
+    title: 'Cat Tale · A quiet corner for stories',
+    description: 'A personal blog inside a rainy-night café. Four tables, four stories.',
+    skip: 'Skip to table links',
+    brandSub: '猫语小馆',
+    navLabel: 'Language and display settings',
+    motionOn: 'Pause motion',
+    motionOff: 'Play motion',
+    welcome: 'Make yourself at home. A story is waiting in the rain.',
+    welcomeEn: '欢迎做客，愿你在雨夜里找到一段故事。',
+    enter: 'Take a seat',
+    enterEn: '点击进入',
+    tablesLabel: 'Choose a table',
+    categories: 'NOTES & STORIES',
+    categoriesEn: '日常记录',
+    branchLabel: 'Choose a branch',
+    back: '← Back',
+  },
+}[lang];
+const tables = [
+  { key: 'blog', zh: '博客文章', en: 'Blog', href: `${prefix}/blog/`, cx: 490, cy: 454, rx: 30, labelX: 490, labelY: 441, depth: 0.88 },
+  { key: 'portfolio', zh: '作品集', en: 'Portfolio', href: `${prefix}/portfolio/`, cx: 556, cy: 443, rx: 28, labelX: 556, labelY: 430, depth: 0.66 },
+  { key: 'gallery', zh: '相册', en: 'Gallery', href: `${prefix}/gallery/`, cx: 603, cy: 452, rx: 26, labelX: 603, labelY: 439, depth: 1 },
+  { key: 'about', zh: '关于我', en: 'About', href: `${prefix}/about/`, cx: 646, cy: 441, rx: 26, labelX: 646, labelY: 428, depth: 0.42 },
+];
+// 二级分支：主桌（红圈）+ 周围三桌（黄圈），坐标为 viewBox 1280x717 实测
+const branchTables = [
+  { cx: 634, cy: 471, rx: 40, labelX: 634, labelY: 457, depth: 1 },
+  { cx: 573, cy: 496, rx: 46, labelX: 573, labelY: 482, depth: 0.85 },
+  { cx: 697, cy: 490, rx: 44, labelX: 697, labelY: 476, depth: 0.62 },
+  { cx: 780, cy: 471, rx: 38, labelX: 780, labelY: 457, depth: 0.45 },
+];
+const branchSets = [
+  {
+    key: 'blog', href: `${prefix}/blog/`,
+    branches: [
+      { zh: '趣闻', en: 'Trivia', cat: '趣闻' },
+      { zh: '技术', en: 'Tech', cat: '技术' },
+      { zh: '记忆', en: 'Memory', cat: '记忆' },
+    ],
+  },
+  {
+    key: 'portfolio', href: `${prefix}/portfolio/`,
+    branches: [
+      { zh: '文学', en: 'Writing', cat: '文学' },
+      { zh: '书画', en: 'Art', cat: '书画' },
+      { zh: '技术', en: 'Tech', cat: '技术' },
+    ],
+  },
+  {
+    key: 'about', href: `${prefix}/about/`,
+    branches: [
+      { zh: '足迹', en: 'Travels', cat: '足迹' },
+      { zh: '信息', en: 'Info', cat: '信息' },
+      { zh: '留言', en: 'Guestbook', cat: '留言' },
+    ],
+  },
+].map((set) => ({
+  ...set,
+  main: tables.find((table) => table.key === set.key)!,
+  branches: set.branches.map((branch, index) => ({ ...branch, ...branchTables[index + 1], href: `${set.href}?cat=${encodeURIComponent(branch.cat)}` })),
+  mainTable: branchTables[0],
+}));
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={copy.description} />
+    <meta name="theme-color" content="#081319" />
+    <meta property="og:title" content={copy.title} />
+    <meta property="og:description" content={copy.description} />
+    <meta property="og:image" content="/media/cattale-cafe-poster.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{copy.title}</title>
+  </head>
+  <body class="home-page">
+    <main class="cafe-home" data-cafe-home>
+      <a class="skip-link" href="#table-navigation">{copy.skip}</a>
+      <div class="scene" aria-hidden="true">
+        <img class="scene-poster" src="/media/cattale-cafe-poster.jpg" alt="" fetchpriority="high" />
+        <video class="scene-video" data-scene-video autoplay muted loop playsinline preload="auto" poster="/media/cattale-cafe-poster.jpg">
+          <source src="/media/cattale-cafe.mp4" type="video/mp4" />
+          <source src="/media/cattale-cafe.webm" type="video/webm" />
+        </video>
+        <div class="scene-shade"></div>
+      </div>
+
+      <header class="home-header">
+        <div class="home-brand" aria-label="Cat Tale 猫语小馆">
+          <span class="home-brand-mark">CT</span>
+          <span><strong>Cat Tale</strong><small>{copy.brandSub}</small></span>
+        </div>
+        <nav class="home-controls" aria-label={copy.navLabel}>
+          <button class="motion-toggle" type="button" data-motion-toggle data-label-on={copy.motionOn} data-label-off={copy.motionOff}>
+            <span class="motion-dot" aria-hidden="true"></span>
+            <span class="motion-label">{copy.motionOn}</span>
+          </button>
+          <a class="home-language" href={lang === 'zh' ? '/en/' : '/'}>{lang === 'zh' ? 'EN' : '中文'}</a>
+        </nav>
+      </header>
+
+      <h1 class="sr-only">Cat Tale · {copy.brandSub}</h1>
+      <section class="welcome" data-welcome aria-label={copy.enter}>
+        <p class="welcome-eyebrow">{copy.categories}</p>
+        <button class="welcome-button" type="button" data-enter>
+          <span class="welcome-zh">{copy.welcome}</span>
+          <span class="welcome-en">{copy.welcomeEn}</span>
+          <span class="welcome-action">{copy.enter}<small>{copy.enterEn}</small></span>
+        </button>
+      </section>
+
+      <p class="scene-caption" data-scene-caption>{copy.categories}<span>{copy.categoriesEn}</span></p>
+
+      <nav id="table-navigation" class="table-navigation" aria-label={copy.tablesLabel} data-table-navigation>
+        <svg class="hotspot-svg" viewBox="0 0 1280 717" preserveAspectRatio="xMidYMid slice">
+          <filter id="label-glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur" />
+            <feFlood flood-color="#e8b06a" flood-opacity="0.85" result="glowColor" />
+            <feComposite in="glowColor" in2="blur" operator="in" result="glow" />
+            <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          {tables.map((table, index) => (
+            <a href={table.href} class="table-hotspot" data-branch-key={table.key !== 'gallery' ? table.key : undefined} style={`--order:${index};--depth:${table.depth}`} aria-label={`${table.zh} / ${table.en}`}>
+              <ellipse class="hotspot-hit" cx={table.cx} cy={table.cy} rx={table.rx + 4} ry="9" />
+              <ellipse class="hotspot-glow" cx={table.cx} cy={table.cy} rx={table.rx + 5} ry="12" />
+              <g class="hotspot-label" transform={`translate(${table.labelX} ${table.labelY})`}>
+                <text class="hotspot-zh" y="0">{table.zh}</text>
+                <text class="hotspot-en" y="16">{table.en}</text>
+              </g>
+            </a>
+          ))}
+        </svg>
+      </nav>
+
+      <nav class="branch-navigation" aria-label={copy.branchLabel} data-branch-navigation tabindex="-1">
+        <svg class="hotspot-svg branch-svg" viewBox="0 0 1280 717" preserveAspectRatio="xMidYMid slice">
+          {branchSets.map((set) => (
+            <g class="branch-set" data-branch-set={set.key} aria-hidden="true">
+              <a href={set.href} class="table-hotspot branch-main" style={`--order:0;--depth:${set.mainTable.depth}`} aria-label={`${set.main.zh} / ${set.main.en}`}>
+                <ellipse class="hotspot-hit" cx={set.mainTable.cx} cy={set.mainTable.cy} rx={set.mainTable.rx + 4} ry="10" />
+                <ellipse class="hotspot-glow" cx={set.mainTable.cx} cy={set.mainTable.cy} rx={set.mainTable.rx + 5} ry="13" />
+                <g class="hotspot-label" transform={`translate(${set.mainTable.labelX} ${set.mainTable.labelY})`}>
+                  <text class="hotspot-zh" y="0">{set.main.zh}</text>
+                  <text class="hotspot-en" y="16">{set.main.en}</text>
+                </g>
+              </a>
+              {set.branches.map((branch, index) => (
+                <a href={branch.href} class="table-hotspot branch-item" style={`--order:${index + 1};--depth:${branch.depth}`} aria-label={`${branch.zh} / ${branch.en}`}>
+                  <ellipse class="hotspot-hit" cx={branch.cx} cy={branch.cy} rx={branch.rx + 4} ry="10" />
+                  <ellipse class="hotspot-glow" cx={branch.cx} cy={branch.cy} rx={branch.rx + 5} ry="13" />
+                  <g class="hotspot-label" transform={`translate(${branch.labelX} ${branch.labelY})`}>
+                    <text class="hotspot-zh" y="0">{branch.zh}</text>
+                    <text class="hotspot-en" y="16">{branch.en}</text>
+                  </g>
+                </a>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </nav>
+      <button class="branch-back" type="button" data-branch-back hidden>{copy.back}</button>
+      <div class="home-vignette" aria-hidden="true"></div>
+    </main>
+
+    <script>
+      const root = document.querySelector<HTMLElement>('[data-cafe-home]');
+      if (root) {
+        const video = root.querySelector<HTMLVideoElement>('[data-scene-video]');
+        const enterButton = root.querySelector<HTMLButtonElement>('[data-enter]');
+        const motionButton = root.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+        const motionLabel = motionButton?.querySelector<HTMLElement>('.motion-label');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let entered = false;
+
+        try {
+          entered = sessionStorage.getItem('cattale-entered') === 'true';
+        } catch {}
+
+        const setEntered = (value: boolean) => {
+          entered = value;
+          root.classList.toggle('is-entered', value);
+          enterButton?.setAttribute('tabindex', value ? '-1' : '0');
+          if (value) {
+            try { sessionStorage.setItem('cattale-entered', 'true'); } catch {}
+          }
+        };
+
+        setEntered(entered);
+        enterButton?.addEventListener('click', () => setEntered(true));
+        root.addEventListener('click', (event) => {
+          const target = event.target as HTMLElement;
+          if (!entered && !target.closest('a,button')) setEntered(true);
+        });
+
+        // 二级分支：点主分类进入分支态，返回键 / ESC 退出
+        const branchNavigation = root.querySelector<HTMLElement>('[data-branch-navigation]');
+        const branchSets = Array.from(root.querySelectorAll<SVGGElement>('[data-branch-set]'));
+        const backButton = root.querySelector<HTMLButtonElement>('[data-branch-back]');
+        let activeBranch: string | null = null;
+
+        const openBranch = (key: string) => {
+          activeBranch = key;
+          root.classList.add('is-branched');
+          branchSets.forEach((set) => {
+            const active = set.dataset.branchSet === key;
+            set.classList.toggle('is-active', active);
+            set.setAttribute('aria-hidden', String(!active));
+          });
+          if (backButton) backButton.hidden = false;
+          branchNavigation?.focus({ preventScroll: true });
+        };
+
+        const closeBranch = () => {
+          activeBranch = null;
+          root.classList.remove('is-branched');
+          branchSets.forEach((set) => {
+            set.classList.remove('is-active');
+            set.setAttribute('aria-hidden', 'true');
+          });
+          if (backButton) backButton.hidden = true;
+        };
+
+        root.querySelectorAll<HTMLAnchorElement>('.table-navigation .table-hotspot[data-branch-key]').forEach((link) => {
+          link.addEventListener('click', (event) => {
+            const key = link.dataset.branchKey;
+            if (!key) return;
+            event.preventDefault();
+            openBranch(key);
+          });
+        });
+        backButton?.addEventListener('click', closeBranch);
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && activeBranch) closeBranch();
+        });
+
+        let motionPaused = reducedMotion.matches;
+        try {
+          motionPaused = motionPaused || localStorage.getItem('cattale-motion') === 'off';
+        } catch {}
+
+        const syncMotion = () => {
+          root.classList.toggle('motion-paused', motionPaused);
+          if (motionButton) {
+            motionButton.setAttribute('aria-pressed', String(motionPaused));
+            const label = motionPaused ? motionButton.dataset.labelOff : motionButton.dataset.labelOn;
+            motionButton.setAttribute('aria-label', label ?? '');
+            if (motionLabel) motionLabel.textContent = label ?? '';
+          }
+          if (video) {
+            if (motionPaused) video.pause();
+            else video.play().catch(() => root?.classList.add('video-unavailable'));
+          }
+        };
+
+        motionButton?.addEventListener('click', () => {
+          motionPaused = !motionPaused;
+          try { localStorage.setItem('cattale-motion', motionPaused ? 'off' : 'on'); } catch {}
+          syncMotion();
+        });
+
+        video?.addEventListener('canplay', () => root.classList.add('video-ready'));
+        video?.addEventListener('error', () => root.classList.add('video-unavailable'));
+        document.addEventListener('visibilitychange', () => {
+          if (!video || motionPaused) return;
+          if (document.hidden) video.pause();
+          else video.play().catch(() => {});
+        });
+        reducedMotion.addEventListener('change', (event) => {
+          if (event.matches) { motionPaused = true; syncMotion(); }
+        });
+        syncMotion();
+      }
+    </script>
+  </body>
+</html>
